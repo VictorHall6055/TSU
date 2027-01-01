@@ -498,7 +498,7 @@ static LRESULT CALLBACK about_wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
     case WM_CREATE: {
         HWND h;
         h = CreateWindowW(L"STATIC",
-            L"TSU (Tesla System Utilities) v2.0.0\r\n"
+            L"TSU (Tesla SuperUser) v2.0.0\r\n"
             L"\u4f5c\u8005\u4fe1\u606f\uff1a\u4e00\u7f15\u5fae\u5149\r\n"
             L"\u9002\u914d\u73af\u5883\uff1a2021 Model 3 \u00b7 Intel Atom (MCU2) \u00b7 2026.300.12\r\n"
             L"\u5f00\u6e90\u9879\u76ee\uff1aTSU (GPL-3.0)\r\n"
