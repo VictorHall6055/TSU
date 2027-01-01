@@ -2402,7 +2402,7 @@ static void paint_settings_window(view4_t *v) {
         cairo_set_source_rgb(cr, card_r, card_g, card_b);
         cairo_fill(cr);
 
-        draw_text(cr, "关于 TSU (Tesla System Utilities)", px0 + 24, y + 36, 20.0, true, fg_r, fg_g, fg_b, 1.0);
+        draw_text(cr, "关于 TSU (Tesla SuperUser)", px0 + 24, y + 36, 20.0, true, fg_r, fg_g, fg_b, 1.0);
         draw_text(cr, "作者信息：一缕微光", px0 + 24, y + 76, 17.0, true, 0.243, 0.416, 0.882, 1.0);
         draw_text(cr, "适配环境：2021 Model 3 · Intel Atom (MCU2) · 2026.300.12", px0 + 24, y + 110, 15.0, false, mut_r, mut_g, mut_b, 1.0);
         draw_text(cr, "开源项目：TSU (GPL-3.0 开源协议)", px0 + 24, y + 142, 15.0, false, fg_r, fg_g, fg_b, 1.0);
