@@ -237,9 +237,15 @@ static void build_ssh_opts(const worker_params_t *p, wchar_t *out, size_t cap) {
     } else {
         ensure_default_known_hosts(kh, MAX_PATH);
     }
-    _snwprintf(out, cap,
-               L"-i \"%s\" -o UserKnownHostsFile=\"%s\" -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=8",
-               p->key_path, kh);
+    if (p->key_path[0]) {
+        _snwprintf(out, cap,
+                   L"-i \"%s\" -o UserKnownHostsFile=\"%s\" -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=8",
+                   p->key_path, kh);
+    } else {
+        _snwprintf(out, cap,
+                   L"-o UserKnownHostsFile=\"%s\" -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=8",
+                   kh);
+    }
 }
 
 static int run_ssh(const worker_params_t *p, const wchar_t *remote_cmd) {
@@ -415,6 +421,47 @@ static void browse_file_into(HWND target_edit, const wchar_t *title) {
     }
 }
 
+static BOOL auto_detect_ssh_key(wchar_t *out_path, size_t cap) {
+    wchar_t exe_dir[MAX_PATH] = {0};
+    GetModuleFileNameW(NULL, exe_dir, MAX_PATH);
+    wchar_t *slash = wcsrchr(exe_dir, L'\\');
+    if (slash) *slash = L'\0';
+
+    wchar_t user_prof[MAX_PATH] = {0};
+    GetEnvironmentVariableW(L"USERPROFILE", user_prof, MAX_PATH);
+
+    const wchar_t *rel_candidates[] = {
+        L"id_tesla", L"id_ed25519", L"id_rsa",
+        L"ssh\\id_tesla", L"ssh\\id_ed25519", L"key\\id_tesla"
+    };
+    for (size_t i = 0; i < sizeof(rel_candidates) / sizeof(rel_candidates[0]); i++) {
+        wchar_t cand[MAX_PATH];
+        _snwprintf(cand, MAX_PATH, L"%s\\%s", exe_dir, rel_candidates[i]);
+        DWORD attr = GetFileAttributesW(cand);
+        if (attr != INVALID_FILE_ATTRIBUTES && !(attr & FILE_ATTRIBUTE_DIRECTORY)) {
+            wcsncpy(out_path, cand, cap - 1);
+            out_path[cap - 1] = L'\0';
+            return TRUE;
+        }
+    }
+    if (user_prof[0]) {
+        const wchar_t *home_candidates[] = {
+            L".ssh\\id_tesla", L".ssh\\id_ed25519", L".ssh\\id_rsa"
+        };
+        for (size_t i = 0; i < sizeof(home_candidates) / sizeof(home_candidates[0]); i++) {
+            wchar_t cand[MAX_PATH];
+            _snwprintf(cand, MAX_PATH, L"%s\\%s", user_prof, home_candidates[i]);
+            DWORD attr = GetFileAttributesW(cand);
+            if (attr != INVALID_FILE_ATTRIBUTES && !(attr & FILE_ATTRIBUTE_DIRECTORY)) {
+                wcsncpy(out_path, cand, cap - 1);
+                out_path[cap - 1] = L'\0';
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
 static void start_action(manager_action_t action) {
     if (InterlockedCompareExchange(&g_busy, 1, 0) != 0) {
         return;
@@ -432,9 +479,9 @@ static void start_action(manager_action_t action) {
     GetWindowTextW(g_edit_key, p->key_path, MAX_PATH);
     GetWindowTextW(g_edit_kh, p->kh_path, MAX_PATH);
 
-    if (!p->ip[0] || !p->port[0] || !p->user[0] || !p->key_path[0]) {
+    if (!p->ip[0] || !p->port[0] || !p->user[0]) {
         MessageBoxW(g_hwnd,
-                    L"\u8bf7\u5148\u586b\u5199\u8f66\u673a IP\u3001SSH \u7aef\u53e3\u3001\u7528\u6237\u540d\uff0c\u5e76\u9009\u62e9 SSH \u79c1\u94a5\u6587\u4ef6\u3002",
+                    L"\u8bf7\u5148\u586b\u5199\u8f66\u673a IP\u3001SSH \u7aef\u53e3\u548c\u7528\u6237\u540d\u3002",
                     L"\u53c2\u6570\u4e0d\u5b8c\u6574", MB_OK | MB_ICONWARNING);
         free(p);
         InterlockedExchange(&g_busy, 0);
@@ -629,11 +676,11 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 520, 42, 100, 26, hwnd, (HMENU)IDC_EDIT_USER, NULL, NULL);
         apply_font(g_edit_user, g_font_ui);
 
-        /* Row 2: Private Key */
-        h = CreateWindowW(L"STATIC", L"SSH \u79c1\u94a5:", WS_CHILD | WS_VISIBLE, 16, 82, 68, 24, hwnd, NULL, NULL, NULL);
+        /* Row 2: Private Key (optional / auto-detected) */
+        h = CreateWindowW(L"STATIC", L"\u79c1\u94a5(\u53ef\u9009):", WS_CHILD | WS_VISIBLE, 16, 82, 76, 24, hwnd, NULL, NULL, NULL);
         apply_font(h, g_font_ui);
         g_edit_key = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
-            WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 84, 78, 578, 26, hwnd, (HMENU)IDC_EDIT_KEY, NULL, NULL);
+            WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 96, 78, 566, 26, hwnd, (HMENU)IDC_EDIT_KEY, NULL, NULL);
         apply_font(g_edit_key, g_font_ui);
         h = CreateWindowW(L"BUTTON", L"\u6d4f\u89c8...", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
             670, 77, 94, 28, hwnd, (HMENU)IDC_BTN_BROWSE_KEY, NULL, NULL);
@@ -670,7 +717,7 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         apply_font(g_edit_log, g_font_mono);
 
         /* Row 6: Status & Log utility buttons + About button */
-        g_lbl_status = CreateWindowW(L"STATIC", L"\u72b6\u6001\uff1a\u5c31\u7eea\uff08\u8bf7\u9009\u62e9 SSH \u79c1\u94a5\u540e\u5148\u70b9\u201c\u68c0\u67e5\u8fde\u63a5\u4e0e\u72b6\u6001\u201d\uff09",
+        g_lbl_status = CreateWindowW(L"STATIC", L"\u72b6\u6001\uff1a\u5c31\u7eea\uff08\u79c1\u94a5\u53ef\u7559\u7a7a\u81ea\u52a8\u83b7\u53d6\uff0c\u5efa\u8bae\u5148\u70b9\u201c\u68c0\u67e5\u8fde\u63a5\u4e0e\u72b6\u6001\u201d\uff09",
             WS_CHILD | WS_VISIBLE, 16, 518, 444, 24, hwnd, (HMENU)IDC_STATIC_STATUS, NULL, NULL);
         apply_font(g_lbl_status, g_font_ui);
 
@@ -684,10 +731,20 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             670, 514, 94, 28, hwnd, (HMENU)IDC_BTN_CLEAR_LOG, NULL, NULL);
         apply_font(h, g_font_ui);
 
-        append_log_ui(L"TSU \u8f66\u673a\u4e00\u952e\u5b89\u88c5\u4e0e\u5378\u8f7d\u5de5\u5177 v2.0.0 \u5df2\u5c31\u7eea\u3002\r\n"
+        append_log_ui(L"TSU (Tesla SuperUser) \u8f66\u673a\u4e00\u952e\u5b89\u88c5\u4e0e\u5378\u8f7d\u5de5\u5177 v2.0.0 \u5df2\u5c31\u7eea\u3002\r\n"
                       L"\u4f5c\u8005\uff1a\u4e00\u7f15\u5fae\u5149 | \u5185\u7f6e\u5b89\u88c5\u5305\uff1atsu-2.0.0.tar.gz\r\n"
                       L"\u9002\u914d\uff1a2021 Model 3 Intel Atom (MCU2) 2026.300.12\r\n"
-                      L"\u8bf7\u9009\u62e9\u4f60\u7684 SSH \u79c1\u94a5\u6587\u4ef6\uff0c\u786e\u8ba4\u8f66\u673a IP \u540e\u70b9\u51fb\u4e0a\u65b9\u6309\u94ae\uff08\u70b9\u51fb\u53f3\u4e0b\u89d2\u201c\u5173\u4e8e\u201d\u53ef\u67e5\u770b\u4f5c\u8005\u4e0e\u514d\u8d23\u58f0\u660e\uff09\u3002\r\n\r\n");
+                      L"\u63d0\u793a\uff1a\u79c1\u94a5\u53ef\u7559\u7a7a\uff08\u81ea\u52a8\u8d70\u7cfb\u7edf ~/.ssh/ \u6216 ssh-agent\uff09\uff0c\u4e5f\u53ef\u5c06 id_tesla \u653e\u5728\u672c\u5de5\u5177\u540c\u76ee\u5f55\u81ea\u52a8\u8bc6\u522b\u3002\r\n\r\n");
+
+        {
+            wchar_t detected[MAX_PATH] = {0};
+            if (auto_detect_ssh_key(detected, MAX_PATH)) {
+                SetWindowTextW(g_edit_key, detected);
+                append_log_ui(L"[\u81ea\u52a8\u8bc6\u522b] \u5df2\u53d1\u73b0\u672c\u5730\u79c1\u94a5\uff1a");
+                append_log_ui(detected);
+                append_log_ui(L"\r\n\r\n");
+            }
+        }
         return 0;
     }
 
