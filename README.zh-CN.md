@@ -21,29 +21,8 @@
 
 ---
 
-## 界面预览
-
-<table>
-  <tr>
-    <td width="50%" align="center"><img src="docs/images/preview-home-dark.png" alt="CarWith 投屏主页（夜间模式）"></td>
-    <td width="50%" align="center"><img src="docs/images/preview-home-light.png" alt="CarWith 投屏主页（日间模式）"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>CarWith 投屏主页（夜间）</b>：有线 USB AOA + 5 GHz 无线待机连接</sub></td>
-    <td align="center"><sub><b>CarWith 投屏主页（日间）</b>：自动跟随车机日夜间模式切换</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/images/preview-settings-dark.png" alt="TSU 状态与连接管理"></td>
-    <td width="50%" align="center"><img src="docs/images/preview-settings-advanced.png" alt="TSU 高级功能与车机增强"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>状态与连接管理</b>：纵向 CPU/内存/磁盘与温度监控、BLE 广播、5 GHz 自愈热点</sub></td>
-    <td align="center"><sub><b>高级功能与车机增强</b>：全屏 UI、哨兵摄像头、OTA 屏蔽、D 挡娱乐与辅助驾驶</sub></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><img src="docs/images/preview-settings-keypad.png" width="50%" alt="热点密码屏幕数字键盘"><br/><sub><b>热点密码屏幕数字键盘</b>：中控屏内直接修改 5 GHz 热点密码并立即生效</sub></td>
-  </tr>
-</table>
+> [!NOTE]
+> 旧版 v1 界面截图已清理，新版 **TSU v2.0.0（8 分栏原生界面：状态 / CarWith / 全屏与哨兵 / OTA 屏蔽 / 个性与增强 / 辅助与 FSD / 系统与维护 / 关于）** 实车截图待补充。
 
 ---
 
