@@ -21,8 +21,34 @@
 
 ---
 
-> [!NOTE]
-> 旧版 v1 界面截图已清理，新版 **TSU v2.0.0（8 分栏原生界面：状态 / CarWith / 全屏与哨兵 / OTA 屏蔽 / 个性与增强 / 辅助与 FSD / 系统与维护 / 关于）** 实车截图待补充。
+## 界面预览（TSU v2.0.0 · 8 分栏原生界面）
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/preview-home-dark.png" alt="TSU CarWith 投屏主页（夜间模式）"></td>
+    <td width="50%" align="center"><img src="docs/images/preview-tab0-status-dark.png" alt="分栏 1 · 状态"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>CarWith 投屏主页</b>：有线 USB AOA + 5 GHz 无线待机连接（Intel VAAPI 硬解）</sub></td>
+    <td align="center"><sub><b>分栏 1 · 状态</b>：纵向 CPU/内存/磁盘与温度监控、一键优化加速、BLE 广播与 5 GHz 热点</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/preview-tab2-fullscreen-sentry.png" alt="分栏 3 · 全屏与哨兵"></td>
+    <td width="50%" align="center"><img src="docs/images/preview-tab3-ota-dark.png" alt="分栏 4 · OTA 屏蔽"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>分栏 3 · 全屏与哨兵</b>：Atom 原生全屏 UI 与哨兵/召唤实时摄像头（CN 解锁 + 突破 60M 限流）</sub></td>
+    <td align="center"><sub><b>分栏 4 · OTA 屏蔽</b>：5 项纯内存零写盘免重启 OTA 拦截</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/preview-tab5-autopilot-dark.png" alt="分栏 6 · 辅助与 FSD"></td>
+    <td width="50%" align="center"><img src="docs/images/preview-tab6-system-light.png" alt="分栏 7 · 系统与维护（日间模式）"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>分栏 6 · 辅助与 FSD</b>：智能召唤 1000m（绕过 15m/地库漂移）、解除泊车限制、FSD 与红绿灯控制</sub></td>
+    <td align="center"><sub><b>分栏 7 · 系统与维护（日间模式）</b>：Atom 浏览器 1G/1.5G/2G + 512MB 缓存 + 广告拦截 + 维护/重启</sub></td>
+  </tr>
+</table>
 
 ---
 
