@@ -1,4 +1,4 @@
-# TSU (Tesla System Utilities)
+# TSU (Tesla SuperUser)
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
